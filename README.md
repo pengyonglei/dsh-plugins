@@ -1,4 +1,4 @@
-x# dsh-plugins — dsh 外部插件工作区
+## dsh-plugins — dsh 外部插件工作区
 
 本工作区汇集为 [dsh](https://github.com/deepseek-harness/deepseek-harness)（DeepSeek Harness）开发的**外部插件**（out-of-tree bundles）。每个插件是一个独立目录（独立的 npm 包），可单独构建、打包、分发、安装到任意 dsh profile。
 
