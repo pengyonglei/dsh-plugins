@@ -3,14 +3,14 @@
  *
  * Mounted twice from one source:
  * - the standalone page (`/balance-monitor/`, built from `page.tsx` into
- *   `web/viewer.js` by the Host half's static route), and
+ *   `lib/page/viewer.js` by the Host half's static route), and
  * - the GUI shell badge panel (`src/client/index.ts` renders it directly,
  *   no iframe).
  *
  * Styling uses CSS custom properties with dark fallbacks, so the standalone
- * page can re-theme it through `web/style.css` (`:root` variables, light/dark
- * auto-switch) while the shell panel falls back to the dark palette that
- * matches the GUI.
+ * page can re-theme it through `src/viewer/style.css` (`:root` variables,
+ * light/dark auto-switch) while the shell panel falls back to the dark
+ * palette that matches the GUI.
  */
 import {
   createElement, useEffect, useState,
@@ -116,7 +116,7 @@ export function Viewer(): ReactElement {
     createElement('header', { style: styles.header },
       createElement('div', null,
         createElement('h1', { style: styles.title }, 'DeepSeek 账户余额'),
-        createElement('span', { style: styles.availability },
+        createElement('span', { style: { ...styles.availability, color: status.dot.background } },
           createElement('span', { style: status.dot }),
           status.text)),
       createElement('button', { type: 'button', style: styles.refresh, onClick: refresh, disabled: snapshot === undefined && error === undefined }, '刷新')),
@@ -132,13 +132,23 @@ export function Viewer(): ReactElement {
                 createElement('div', { style: styles.amounts },
                   createElement('div', { style: styles.total }, `¥${entry.totalBalance}`),
                   createElement('div', { style: styles.breakdown },
-                    `赠送 ¥${entry.grantedBalance} · 充值 ¥${entry.toppedUpBalance}`))))),
+                    createElement('div', { style: styles.row },
+                      createElement('span', { style: styles.grantLabel }, '赠金余额'),
+                      createElement('span', { style: styles.grantValue }, `¥${entry.grantedBalance}`)),
+                    createElement('div', { style: styles.row },
+                      createElement('span', { style: styles.topupLabel }, '充值余额'),
+                      createElement('span', { style: styles.topupValue }, `¥${entry.toppedUpBalance}`))))))),
     createElement('footer', { style: styles.footer },
       createElement('span', null, snapshot === undefined ? '' : `更新于 ${new Date(snapshot.fetchedAt).toLocaleString('zh-CN', { hour12: false })}`),
       createElement('span', null, 'dsh-balance-view')))
 }
 
-/** CSS variables with dark fallbacks; the standalone page overrides via :root. */
+/**
+ * Light theme with CSS custom properties; the standalone page overrides the
+ * variables via :root (src/viewer/style.css), the shell panel falls back to
+ * the light palette below. Key figures are accented (--accent for the total,
+ * --grant/--topup for the breakdown rows).
+ */
 function styleSheet(): Record<string, CSSProperties> {
   return {
     root: {
@@ -149,8 +159,8 @@ function styleSheet(): Record<string, CSSProperties> {
       flexDirection: 'column',
       gap: 16,
       padding: '20px 16px 16px',
-      background: 'var(--bg, #16181d)',
-      color: 'var(--label, #e8eaf0)',
+      background: 'var(--bg, #f5f6f8)',
+      color: 'var(--label, #23272f)',
       font: '14px/20px system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
     },
     header: {
@@ -168,34 +178,36 @@ function styleSheet(): Record<string, CSSProperties> {
       display: 'inline-flex',
       alignItems: 'center',
       gap: 6,
-      color: 'var(--label-2, #9aa3b2)',
+      color: 'var(--label-2, #5c6470)',
       fontSize: 13,
+      fontWeight: 600,
     },
     dotOk: {
       width: 8,
       height: 8,
       borderRadius: '50%',
-      background: 'var(--ok, #3ecf7e)',
+      background: 'var(--ok, #1f9d55)',
     },
     dotBad: {
       width: 8,
       height: 8,
       borderRadius: '50%',
-      background: 'var(--bad, #f0616d)',
+      background: 'var(--bad, #d64545)',
     },
     dotNeutral: {
       width: 8,
       height: 8,
       borderRadius: '50%',
-      background: 'var(--label-2, #9aa3b2)',
+      background: 'var(--label-2, #5c6470)',
     },
     refresh: {
       padding: '6px 14px',
-      border: '1px solid var(--border, #3a404c)',
+      border: '1px solid var(--border, #dfe2e8)',
       borderRadius: 8,
-      background: 'var(--surface, #22262e)',
-      color: 'var(--label, #e8eaf0)',
+      background: 'var(--surface, #ffffff)',
+      color: 'var(--accent, #2563eb)',
       font: 'inherit',
+      fontWeight: 600,
       cursor: 'pointer',
     },
     balances: {
@@ -209,32 +221,59 @@ function styleSheet(): Record<string, CSSProperties> {
       justifyContent: 'space-between',
       gap: 12,
       padding: '14px 16px',
-      border: '1px solid var(--border, #3a404c)',
+      border: '1px solid var(--border, #dfe2e8)',
       borderRadius: 12,
-      background: 'var(--surface, #22262e)',
-      boxShadow: '0 1px 3px rgb(0 0 0 / 12%)',
+      background: 'var(--surface, #ffffff)',
+      boxShadow: '0 1px 3px rgb(0 0 0 / 8%)',
     },
     currency: {
       fontSize: 13,
       fontWeight: 600,
-      color: 'var(--label-2, #9aa3b2)',
+      color: 'var(--accent, #2563eb)',
     },
     amounts: {
-      textAlign: 'right',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-end',
+      gap: 4,
     },
     total: {
-      fontSize: 24,
-      fontWeight: 700,
+      fontSize: 26,
+      fontWeight: 800,
+      color: 'var(--accent, #2563eb)',
     },
     breakdown: {
-      fontSize: 12,
-      color: 'var(--label-2, #9aa3b2)',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-end',
+      gap: 2,
+      fontSize: 11,
+      lineHeight: '16px',
+    },
+    row: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8,
+    },
+    grantLabel: {
+      fontWeight: 600,
+      color: 'var(--grant, #d97706)',
+    },
+    grantValue: {
+      color: 'var(--label-2, #5c6470)',
+    },
+    topupLabel: {
+      fontWeight: 600,
+      color: 'var(--topup, #16a34a)',
+    },
+    topupValue: {
+      color: 'var(--label-2, #5c6470)',
     },
     empty: {
       padding: '32px 16px',
       textAlign: 'center',
-      color: 'var(--label-2, #9aa3b2)',
-      border: '1px dashed var(--border, #3a404c)',
+      color: 'var(--label-2, #5c6470)',
+      border: '1px dashed var(--border, #dfe2e8)',
       borderRadius: 12,
     },
     footer: {
@@ -243,7 +282,7 @@ function styleSheet(): Record<string, CSSProperties> {
       justifyContent: 'space-between',
       marginTop: 'auto',
       fontSize: 12,
-      color: 'var(--label-2, #9aa3b2)',
+      color: 'var(--label-2, #5c6470)',
     },
   }
 }

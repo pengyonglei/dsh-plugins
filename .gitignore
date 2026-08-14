@@ -6,6 +6,9 @@ lib/
 dist/
 *.tsbuildinfo
 
+# --- 分发产物（pnpm pack / npm pack）---
+*.tgz
+
 # --- IDE / 编辑器 ---
 .idea/
 .vscode/

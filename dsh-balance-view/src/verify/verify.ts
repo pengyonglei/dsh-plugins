@@ -1,11 +1,15 @@
 /**
  * dsh-balance-view verification: parse/validation unit checks plus a live
  * balance fetch (skipped without a key). Run with: pnpm run verify
+ *
+ * Lives under src/ (dev-only; not an entry in tsdown.config.ts, so it never
+ * enters the lib/ bundle) so the whole project is covered by one tsconfig
+ * include.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
-import { parseBalanceResponse, fetchBalance } from '../src/index.ts'
+import { parseBalanceResponse, fetchBalance } from '../index.ts'
 
 function assert(condition: boolean, message: string): void {
   if (!condition) throw new Error(`verify failed: ${message}`)

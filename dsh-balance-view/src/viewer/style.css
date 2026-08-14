@@ -1,6 +1,7 @@
 /* Standalone page shell: theme variables for the shared React viewer
- * (src/viewer/Viewer.tsx reads these with dark fallbacks) plus page layout.
- * Light/dark follows the OS automatically. */
+ * (src/viewer/Viewer.tsx reads these with light fallbacks) plus page layout.
+ * Light theme (浅色系). Copied to lib/page/ at build time by
+ * scripts/copy-page.mjs. */
 :root {
   --bg: #f5f6f8;
   --surface: #ffffff;
@@ -10,19 +11,9 @@
   --label-2: #5c6470;
   --ok: #1f9d55;
   --bad: #d64545;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16181d;
-    --surface: #22262e;
-    --surface-2: #2c313b;
-    --border: #3a404c;
-    --label: #e8eaf0;
-    --label-2: #9aa3b2;
-    --ok: #3ecf7e;
-    --bad: #f0616d;
-  }
+  --accent: #2563eb;
+  --grant: #d97706;
+  --topup: #16a34a;
 }
 
 html,

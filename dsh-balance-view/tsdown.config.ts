@@ -84,9 +84,9 @@ export default defineConfig([
   {
     name: `${ID}/page (standalone viewer)`,
     entry: { viewer: fileURLToPath(new URL('./src/viewer/page.tsx', import.meta.url)) },
-    // Build artifact lands in lib/page/ (NOT web/, which stays pure source);
-    // scripts/copy-page.mjs copies the hand-written shell (index.html,
-    // style.css) next to it so lib/page/ is the complete served static root.
+    // Build artifact lands in lib/page/; scripts/copy-page.mjs copies the
+    // hand-written shell (src/viewer/index.html + src/viewer/style.css) next
+    // to it so lib/page/ is the complete served static root.
     outDir: fileURLToPath(new URL('./lib', import.meta.url)),
     format: 'iife',
     platform: 'browser',

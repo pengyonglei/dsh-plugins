@@ -4,8 +4,8 @@
  * Registers two same-origin routes on the webserver that serves the GUI:
  * `GET {routePrefix}/api` returns the current balance as JSON (with the fetch
  * timestamp), and every other `{routePrefix}/*` path serves the static
- * viewer from `web/`. Open `{routePrefix}/` in a browser tab (or iframe it)
- * to see the account balance; the page polls the JSON API itself.
+ * viewer from the built page root (`lib/page/`). Open `{routePrefix}/` in a
+ * browser tab to see the account balance; the page polls the JSON API itself.
  *
  * The balance endpoint and response vocabulary follow the DeepSeek API docs
  * (https://api-docs.deepseek.com/api/get-user-balance/): the response carries
@@ -171,11 +171,11 @@ async function resolveApiKey(ctx: Context, envName: string): Promise<string | un
 /**
  * Absolute path of the built standalone page's index.html
  * (`lib/page/` — the complete served static root: tsdown emits
- * `web/viewer.js` -> `lib/page/viewer.js` and scripts/copy-page.mjs copies
- * `web/index.html` + `web/style.css` beside it). Resolved relative to the
- * module so both layouts agree: `lib/index.mjs` -> `lib/page/...`, and the
- * legacy tsx source load (`src/index.ts`) reaches the same package-level
- * `lib/page/...` after a build.
+ * `src/viewer/page.tsx` -> `lib/page/viewer.js` and scripts/copy-page.mjs
+ * copies `src/viewer/index.html` + `src/viewer/style.css` beside it).
+ * Resolved relative to the module so both layouts agree: `lib/index.mjs` ->
+ * `lib/page/...`, and the legacy tsx source load (`src/index.ts`) reaches the
+ * same package-level `lib/page/...` after a build.
  */
 const distIndex = fileURLToPath(new URL('../lib/page/index.html', import.meta.url))
 /** Absolute directory of the built standalone page. */
@@ -184,7 +184,7 @@ const webRoot = dirname(distIndex)
 /**
  * Register the same-origin Web UI: `GET {prefix}/api` serves the balance
  * JSON, and every other `{prefix}/*` path serves the static UI from the
- * project's `web/` directory. Registered through an optional inject so
+ * built page root (`lib/page/`). Registered through an optional inject so
  * compositions without the webserver service (headless spines, ACP) still
  * load the plugin.
  * @param ctx - registrant context carrying the webServer service.
