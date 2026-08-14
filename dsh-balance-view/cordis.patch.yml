@@ -1,0 +1,16 @@
+# dsh-balance-view bundle layer: mount the portable balance viewer.
+#
+# This patch is applied when a profile lists `dsh-balance-view` in
+# `dsh.profile.bundles` (install with: dsh plugin --profile <name> add ./dsh-balance-view).
+# The row references the package by name, so Node resolution finds the
+# installed code (built lib/index.js).
+- insert:
+    - id: dsh-balance-view
+      name: dsh-balance-view
+      config:
+        apiKeyEnv: DEEPSEEK_API_KEY
+        baseUrl: https://api.deepseek.com
+        timeoutMs: 10000
+        # The shipped GUI shell (ui-balance-monitor) iframes /balance-monitor/,
+        # so this prefix makes the floating badge panel show this viewer.
+        routePrefix: /balance-monitor

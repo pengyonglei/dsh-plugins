@@ -1,0 +1,6 @@
+{
+  "name": "dsh-plugins",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Workspace of out-of-tree dsh bundles (dsh-balance-view, ...). Install a bundle into a profile with: pnpm dsh plugin --profile <name> add <this-workspace>/<bundle>"
+}
