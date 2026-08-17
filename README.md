@@ -11,6 +11,7 @@
 | 插件 | 目录 | 版本 | 一句话作用 |
 | --- | --- | --- | --- |
 | **dsh-balance-view** | [`dsh-balance-view/`](dsh-balance-view/) | 0.1.0 | DeepSeek 账户余额查看器：独立查看页 + GUI 悬浮徽章（双半侧 bundle） |
+| **dsh-vision** | [`dsh-vision/`](dsh-vision/) | 0.1.0 | 为纯文本模型透明补充视觉能力：后台图片转换 + `vision` 工具 + 视觉端点设置页（双半侧 bundle） |
 
 > 新增插件时：在 `pnpm-workspace.yaml` 的 `packages` 里登记目录，然后在上表追加一行、补一个下面的详解小节。
 
@@ -76,6 +77,35 @@ pnpm --dir dsh-balance-view pack      # tarball（发给别人 / 内部）
 ```
 
 完整文档：[`dsh-balance-view/README.md`](dsh-balance-view/README.md)
+
+---
+
+## dsh-vision — 纯文本 DeepSeek 路由的多模态桥
+
+**为纯文本模型透明补齐“看图”能力**，双半侧 bundle（Host 中间层/工具 + 浏览器设置页）：
+
+- **保持原路由** — 不注册 `(dsh-vision)` provider、不改默认模型；用户继续选择原 provider/model
+- **自动判断** — 原模型支持图片就原样直传；纯文本模型才在后台调用独立视觉端点并替换图片块（含嵌套 tool-result）
+- **完整图片准入** — Web 上传与 `read_image` 都可使用，会话日志仍保存原始图片，只有发往纯文本模型的请求副本被转换
+- **前端设置页** — **设置 → 视觉** 配置 OpenAI 兼容端点、模型、上下文大小、输出 token、超时和 API Key；除只写密钥外均保存后回显，并支持使用当前草稿测试连接
+
+### 安装 / 使用
+
+```sh
+pnpm install && pnpm --filter dsh-vision build
+pnpm dsh plugin --profile web add ./dsh-vision
+# 设置 → 视觉：填写端点、模型和预算，单独保存 API Key，然后测试连接
+# 会话继续使用原模型；上传图片时插件会自动决定直传还是后台转换
+```
+
+### 验证
+
+```sh
+pnpm --filter dsh-vision verify   # 离线验证：转换、透明中间层、端点、配置与密钥路由
+node dsh-vision/scripts/smoke.mjs   # 打包产物冒烟（host 加载 + client bundle 包裹）
+```
+
+完整文档：[`dsh-vision/README.md`](dsh-vision/README.md)
 
 ---
 

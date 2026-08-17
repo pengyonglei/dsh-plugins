@@ -1,0 +1,15 @@
+# dsh-vision bundle layer. The plugin keeps every original provider/model id
+# and adds image support transparently: native multimodal routes receive the
+# image unchanged; text-only routes are converted through the independent
+# OpenAI-compatible endpoint configured under Settings → Vision.
+- insert:
+    - id: dsh-vision
+      name: dsh-vision
+      config:
+        # These values are editable live in Settings → Vision. The API key is
+        # stored separately in credentials under VISION_API_KEY.
+        visionBaseUrl: ''
+        visionModel: ''
+        visionContextWindow: 128000
+        visionMaxTokens: 1024
+        visionTimeoutMs: 120000

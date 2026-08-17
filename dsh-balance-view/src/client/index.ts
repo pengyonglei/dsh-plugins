@@ -4,7 +4,7 @@
  * This package carries both halves: the Host half (src/index.ts) registers
  * the `/balance-monitor` routes and serves the viewer page; this browser half
  * registers ONE entry into the `shell.overlay` list slot (declared by
- * ui-layout, composed by the web-app bundle): a bottom-left pill showing the
+ * ui-layout, composed by the web-app bundle): a bottom-right pill showing the
  * current balance — fetched from the sibling Host route `/balance-monitor/api`
  * — and a click-to-toggle panel that renders the shared Viewer component
  * (src/viewer/Viewer.tsx) directly, no iframe. The overlay layer is
@@ -123,7 +123,7 @@ function BalanceBadge(): ReactElement {
     }
   }, [])
 
-  // Convert the default corner placement (bottom-left) into left/top once
+  // Convert the default corner placement (bottom-right) into left/top once
   // the button is measurable, so dragging works from the first press.
   useLayoutEffect(() => {
     const el = buttonRef.current
@@ -132,6 +132,17 @@ function BalanceBadge(): ReactElement {
       setPos({ x: rect.left, y: rect.top })
     }
   }, [])
+
+  // When the pill grows (the fetched label is wider than the placeholder),
+  // keep it fully inside the viewport: if it was hugging the right edge,
+  // slide it left so the whole label stays visible on one line.
+  useLayoutEffect(() => {
+    setPos((prev) => {
+      if (!prev) return prev
+      const maxX = window.innerWidth - buttonSize.w - EDGE
+      return prev.x <= maxX ? prev : { ...prev, x: maxX }
+    })
+  }, [buttonSize])
 
   /** Measure the badge whenever it (re)renders with a new size. */
   const attachButton = (el: HTMLButtonElement | null): void => {
@@ -170,10 +181,10 @@ function BalanceBadge(): ReactElement {
     dragRef.current = undefined
   }
 
-  // Badge is fixed at pos (or the bottom-left corner before the first
+  // Badge is fixed at pos (or the bottom-right corner before the first
   // measure); the panel anchors above it, right-aligned, clamped inside the
   // viewport.
-  const baseX = pos?.x ?? EDGE
+  const baseX = pos?.x ?? window.innerWidth - EDGE - buttonSize.w
   const baseY = pos?.y ?? window.innerHeight - EDGE - buttonSize.h
   const panelStyle: CSSProperties = {
     position: 'fixed',
@@ -222,8 +233,9 @@ function BalanceBadge(): ReactElement {
   }
   const badgeButtonStyle: CSSProperties = {
     position: 'fixed',
-    left: pos?.x ?? EDGE,
+    left: pos?.x,
     top: pos?.y,
+    right: pos ? undefined : EDGE,
     bottom: pos ? undefined : EDGE,
     zIndex: 1000,
     pointerEvents: 'auto',
@@ -232,6 +244,11 @@ function BalanceBadge(): ReactElement {
     display: 'inline-flex',
     alignItems: 'center',
     gap: 6,
+    // Never let the fixed-position pill shrink below its content: with
+    // `left` anchored, shrink-to-fit width = viewport remainder, which is
+    // smaller than the label near the right edge and forces a wrap.
+    width: 'max-content',
+    whiteSpace: 'nowrap',
     font: '600 13px/1.4 system-ui, sans-serif',
     padding: '6px 12px',
     borderRadius: 999,

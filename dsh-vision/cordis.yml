@@ -1,0 +1,20 @@
+# dsh-vision legacy --patch overlay (superseded by the installable bundle:
+# cordis.patch.yml + `dsh plugin --profile <name> add ./dsh-vision`).
+# Keep this file only for quick one-off mounts without installing a bundle.
+#
+# Usage: dsh web --patch <absolute path to this file>
+#
+# The plugin `name` is handed verbatim to the ESM loader, so it must be a
+# valid module specifier. On POSIX an absolute path works; on Windows use the
+# file:// URL form (file:///C:/... with forward slashes) — a backslash path
+# like D:\... is parsed as protocol "d:" and fails to load.
+# Edit the `name` below to this folder's absolute path on YOUR machine.
+- insert:
+    - id: dsh-vision
+      name: 'file:///D:/workspace/lemy/dsh-plugins/dsh-vision/src/index.ts'
+      config:
+        visionBaseUrl: ''
+        visionModel: ''
+        visionContextWindow: 128000
+        visionMaxTokens: 1024
+        visionTimeoutMs: 120000
