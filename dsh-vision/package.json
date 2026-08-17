@@ -7,6 +7,7 @@
   "main": "lib/index.mjs",
   "files": [
     "lib",
+    "docs",
     "cordis.patch.yml",
     "README.md"
   ],

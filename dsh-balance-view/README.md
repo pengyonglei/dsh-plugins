@@ -8,6 +8,44 @@
 
 ---
 
+## 效果展示
+
+| GUI 右下角悬浮徽章 | 点击徽章弹出的余额面板 |
+| --- | --- |
+| ![悬浮徽章](docs/按钮.png) | ![余额面板](docs/浮窗.png) |
+
+- **左图 · 悬浮徽章**：蓝色渐变胶囊按钮 + 钱包图标，实时显示账户总余额（图中 ¥78.32），每 60s 自动轮询刷新；鼠标按住可随意拖动位置。
+- **右图 · 余额面板**：点击徽章弹出（标题栏 + `✕` 关闭），展示账户状态（可用/不可用）、各币种余额明细（赠金余额、充值余额）与更新时间，面板内可手动「刷新」。
+- 同一份 UI 也以**独立查看器页**存在：浏览器直接打开 `GET {routePrefix}/`（默认 `http://127.0.0.1:3080/balance-monitor/`）即可看到同样的效果。
+
+> 截图中的金额与时间为演示数据；实际数据来自 DeepSeek 余额 API（`{baseUrl}/user/balance`），密钥只存在于 Host 半侧。
+
+---
+
+## 快速开始
+
+给已有 dsh 环境装上并看到余额，三步：
+
+```sh
+# 1. 安装插件（tarball 方式；link:/npm/GitHub 见「部署」）
+pnpm dsh plugin --profile web add ./dsh-balance-view-0.1.0.tgz
+
+# 2. 准备 DeepSeek API 密钥（二选一）
+export DEEPSEEK_API_KEY=sk-...                                  # 环境变量
+echo 'DEEPSEEK_API_KEY: sk-...' >> ~/.dsh/.credentials.yaml     # 凭据文件（插件优先读它）
+
+# 3. 启动 dsh Web
+pnpm dsh web
+```
+
+启动后：
+
+- GUI 右下角出现「余额：¥xx.xx」悬浮徽章，点击弹出详情面板；
+- 浏览器访问 `http://127.0.0.1:3080/balance-monitor/` 打开独立查看器页；
+- 未配置密钥时徽章显示「余额：HTTP 500」、页面返回 `missing DEEPSEEK_API_KEY`——这是设计行为（见「安全模型」），不会显示假余额。
+
+---
+
 ## 整体架构
 
 插件由**两个半侧**组成，共享**一个 React UI 源**，经 tsdown 产出**三个构建产物**：
@@ -76,6 +114,7 @@ dsh-balance-view/
 │   ├── client.js         # Client 产物
 │   └── page/             # 独立页静态根(index.html + style.css + viewer.js)
 ├── scripts/copy-page.mjs # 构建后复制壳文件到 lib/page/
+├── docs/                 # 文档配图（README「效果展示」引用，随包发布）
 ├── cordis.patch.yml      # bundle 配置层(dsh.bundle 清单引用)
 ├── cordis.yml            # 旧版 --patch overlay(仅保留参考)
 ├── tsdown.config.ts      # 三产物构建配置
@@ -202,7 +241,7 @@ pnpm dsh plugin --profile web remove dsh-balance-view   # 卸载
 
 ## 打包细节
 
-- **发布内容白名单**(`package.json` 的 `files`):`lib/`、`cordis.patch.yml`、`README.md` —— `src/`、`scripts/`、`tsdown.config.ts` 等都不会进包,产物 ≈ 590KB(含 sourcemap)
+- **发布内容白名单**(`package.json` 的 `files`):`lib/`、`docs/`、`cordis.patch.yml`、`README.md` —— `src/`、`scripts/`、`tsdown.config.ts` 等都不会进包,产物 ≈ 590KB(含 sourcemap);`docs/` 只含 README 用的效果截图,不影响产物体积
 - **`private: true` 会阻断 npm publish**(开发工作区标记),发布前必须移除
 - 源 map(`client.js.map`/`viewer.js.map`)占约 350KB,在意体积可把 tsdown 的 `sourcemap: false`
 - 版本管理:按语义化版本手动 bump `package.json` 的 `version`(当前 0.1.0);`pnpm pack`/`publish` 都以它命名
@@ -216,7 +255,7 @@ pnpm dsh plugin --profile web remove dsh-balance-view   # 卸载
 | `apiKeyEnv` | `DEEPSEEK_API_KEY` | 密钥来源的环境变量名(同时作为 credentials 服务的凭据名) |
 | `baseUrl` | `https://api.deepseek.com` | 余额 API 基址,端点为 `{baseUrl}/user/balance` |
 | `timeoutMs` | `10000` | 单次余额请求超时(毫秒) |
-| `routePrefix` | `/balance-view` | 页面/API 路由前缀 |
+| `routePrefix` | `/balance-monitor`（bundle 层）/ `/balance-view`（代码默认） | 页面/API 路由前缀 |
 
 > ⚠️ 耦合约定:Client 徽章**硬编码**轮询 `/balance-monitor/api`(与 `cordis.patch.yml` 的默认前缀一致)。若覆盖 `routePrefix` 为其他值,需同步改 `src/client/index.ts` 的 `API_URL` 并重建,否则徽章拿不到数据。
 
