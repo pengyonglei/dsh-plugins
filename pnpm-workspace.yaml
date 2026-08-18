@@ -6,6 +6,7 @@
 packages:
   - dsh-balance-view
   - dsh-vision
+  - dsh-model-capability-enhancement
 allowBuilds:
   # tsdown/tsx (esbuild) need their postinstall to place the native binary.
   esbuild: true
