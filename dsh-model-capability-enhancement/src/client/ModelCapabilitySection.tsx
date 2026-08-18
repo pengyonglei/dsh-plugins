@@ -242,7 +242,14 @@ function ModelRow(props: {
                   <Text style={{ fontSize: 12, color: 'var(--dsw-alias-label-secondary, #5c6470)' }}>{lv}</Text>
                   <Checkbox
                     checked={e.on === true}
-                    onChange={(ev) => setLevel(lv, { on: ev.target.checked })}
+                    onChange={(ev) => setLevel(lv, {
+                      on: ev.target.checked,
+                      // Checking a level defaults its wire value to the level's
+                      // own name when the field is still empty; a value the
+                      // user already typed always wins (and unchecking keeps
+                      // it, so re-checking restores it).
+                      ...(ev.target.checked && e.wire === '' ? { wire: lv } : {}),
+                    })}
                   />
                   <Input
                     size="small"
