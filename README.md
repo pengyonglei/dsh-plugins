@@ -12,6 +12,7 @@
 | --- | --- | --- | --- |
 | **dsh-balance-view** | [`dsh-balance-view/`](dsh-balance-view/) | 0.1.0 | DeepSeek 账户余额查看器：独立查看页 + GUI 悬浮徽章（双半侧 bundle） |
 | **dsh-vision** | [`dsh-vision/`](dsh-vision/) | 0.1.0 | 为纯文本模型透明补充视觉能力：后台图片转换 + `vision` 工具 + 视觉端点设置页（双半侧 bundle） |
+| **dsh-model-capability-enhancement** | [`dsh-model-capability-enhancement/`](dsh-model-capability-enhancement/) | 0.1.0 | 在「设置」新增**模型能力**分区：为 llm-pi-ai 自定义路由开放 `input`（输入模态）/ `reasoning`（默认推理等级）/ `reasoningEfforts`（强度→线上取值映射）（双半侧 bundle） |
 
 > 新增插件时：在 `pnpm-workspace.yaml` 的 `packages` 里登记目录，然后在上表追加一行、补一个下面的详解小节。
 
@@ -106,6 +107,67 @@ node dsh-vision/scripts/smoke.mjs   # 打包产物冒烟（host 加载 + client 
 ```
 
 完整文档：[`dsh-vision/README.md`](dsh-vision/README.md)
+
+---
+
+## dsh-model-capability-enhancement — 模型能力配置（llm-pi-ai 自定义提供方）
+
+**在 dsh「设置」对话框新增「模型能力」分区**，为 **llm-pi-ai 自定义提供方**（`settings.yaml` 里手写声明的路由，如 `ollma-local`）开放三组**配置文件已支持但「模型」页未开放**的字段（双半侧 bundle）：
+
+| 字段 | 位置 | 说明 |
+| --- | --- | --- |
+| `input` | 每个模型 | 声明该模型接受的输入模态：`['text']` / `['text','image']`（视觉模型）。未设置时回退目录基线或提供方默认 |
+| `reasoning` | 提供方 | 默认推理等级（`off / minimal / low / medium / high / xhigh / max`），请求未显式指定强度时使用 |
+| `reasoningEfforts` | 每个模型 | 推理强度 → 线上取值映射：`false` = 非推理模型；字典 = 每个启用等级对应的网关 wire 字符串（`off` 可为 `null`，至少启用一个非 off 等级） |
+
+- 页面只展示**手写声明的自定义路由**（`declared === true`），pi-ai 内置目录路由与官方 DeepSeek 路由不在本页
+- 未改动字段传 `KEEP`、用户复位传 `REVERT`（删除 key）；写入先过 settings validator 与 `expectedRevision` 冲突防护，失败不落盘
+
+### 效果展示
+
+![模型能力增强配置页面](dsh-model-capability-enhancement/docs/模型增强配置页面.png)
+
+### 安装 / 使用
+
+```sh
+pnpm install
+pnpm --filter dsh-model-capability-enhancement build
+pnpm dsh plugin --profile web add ./dsh-model-capability-enhancement
+# 设置 → 模型能力增强：选提供方、改输入模态/推理等级与强度映射，应用后经 toast 反馈
+```
+
+或临时挂载（`--patch`，`name` 需为绝对路径 file:// URL）：
+
+```sh
+pnpm dsh web --patch file:///D:/workspace/lemy/dsh-plugins/dsh-model-capability-enhancement/cordis.patch.yml
+```
+
+### 架构要点
+
+双半侧 + 一对 JSON 路由：
+
+```
+src/index.ts + src/routes.ts → lib/index.mjs   Host 半侧：GET view（读视图 + writable/revision）+ POST apply（settings.mutate，llm-pi-ai 命名空间）
+src/client/                 → lib/client.js    Client 半侧：注册 settings 分区（id `model-capability`，order 20）
+```
+
+- **Ant Design v6**（CSS-in-JS 按需注入）：JS 侧用 antd 官方按需子路径导入（`antd/es/xxx`），rolldown tree-shake 只打包实际用到的组件（bundle ≈ 315 KB gzip）
+- `ConfigProvider` 经注入的 `colorScheme` 观察器跟随 dsh 亮/暗主题；应用更改/校验失败经 `App.useApp()` 的 `message` 弹 toast（成功绿色 / 冲突 warning / 拒绝 error）
+- UI 交互：提供方卡片默认收起（标题行显示模型数量），点击展开；下拉列表现选中项以 `CheckOutlined` 对勾标记；分区顶部「刷新」按钮全局刷新所有提供方的最新模型配置列表
+
+写入落点（llm-pi-ai 设置节）：
+
+- 提供方默认等级：`llm-pi-ai.providers.<id>.reasoning`
+- 列表模型的默认输入（仅当路由已有 models 列表时可用）：`llm-pi-ai.providers.<id>.defaultInput`
+- 已声明路由的模型能力：`llm-pi-ai.providers.<id>.models[i].{input, reasoningEfforts}`
+
+### 验证
+
+```sh
+pnpm --filter dsh-model-capability-enhancement verify   # 离线验证：view/apply 分支、KEEP/REVERT 语义与 validator 准入（仅 mock seam，不写真实 settings）
+```
+
+完整文档：[`dsh-model-capability-enhancement/README.md`](dsh-model-capability-enhancement/README.md)
 
 ---
 

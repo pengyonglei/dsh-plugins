@@ -19,7 +19,8 @@
  * - provider cards start collapsed; clicking the card header expands/collapses
  *   the card (collapsed headers show the model count),
  * - one global Refresh button at the top of the section reloads the latest
- *   model configuration list from the host.
+ *   model configuration list from the host (antd spinner inside the button
+ *   while running, a "refreshed" toast on a successful manual refresh).
  * @module dsh-model-capability-enhancement/client/ModelCapabilitySection
  */
 
@@ -514,26 +515,30 @@ function Loaded({ controller, t, colorScheme }: ModelCapabilityInjected): ReactE
   const busy = state.saving
 
   // Global refresh: reload the latest model configuration list from the host
-  // for every provider. The ref guard keeps a second in-flight load out (a
-  // double click or the first auto load racing a manual refresh).
+  // for every provider. The button itself carries the loading state (antd
+  // spinner); a manual refresh that lands on 'ready' ticks `refreshSeq`,
+  // which `RefreshToastBridge` turns into a success toast.
   const [refreshing, setRefreshing] = useState(false)
   const refreshingRef = useRef(false)
+  const [refreshSeq, setRefreshSeq] = useState(0)
   const reload = (): void => {
     if (refreshingRef.current) return
+    if (state.status === 'idle' || state.status === 'loading') return
     refreshingRef.current = true
     setRefreshing(true)
-    void controller.load().finally(() => {
+    void controller.load().then(() => {
+      // `load()` never rejects; it settles with the final status. Tick only
+      // when it landed on 'ready' so a failed refresh stays silent.
+      if (controller.store.getSnapshot().status === 'ready') setRefreshSeq((n) => n + 1)
+    }).finally(() => {
       refreshingRef.current = false
       setRefreshing(false)
     })
   }
 
   useEffect(() => {
-    if (state.status === 'idle') reload()
-    // `reload` is recreated per render; the idle guard plus the ref guard
-    // make the body a no-op on re-runs, so the loop cannot repeat the load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.status])
+    if (state.status === 'idle') void controller.load()
+  }, [state.status, controller])
 
   const apply = (payload: Record<string, unknown>): void => { void controller.apply(payload) }
 
@@ -560,23 +565,21 @@ function Loaded({ controller, t, colorScheme }: ModelCapabilityInjected): ReactE
           saveError={state.saveError}
           t={t}
         />
+        <RefreshToastBridge seq={refreshSeq} t={t} />
         <div style={{ maxWidth: 860, display: 'flex', flexDirection: 'column', gap: 12, padding: '4px 2px 12px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <div style={{ minWidth: 0 }}>
               <Typography.Title level={5} style={{ margin: 0 }}>{t('title')}</Typography.Title>
               <Typography.Paragraph type="secondary" style={{ margin: '4px 0 0' }}>{t('subtitle')}</Typography.Paragraph>
             </div>
-            <Space size={8} align="center">
-              {refreshing ? <Text type="secondary" style={{ fontSize: 12 }}>{t('loading')}</Text> : null}
-              <Button
-                size="small"
-                loading={refreshing}
-                disabled={refreshing || state.saving}
-                onClick={reload}
-              >
-                {t('refresh')}
-              </Button>
-            </Space>
+            <Button
+              size="small"
+              loading={refreshing}
+              disabled={state.saving}
+              onClick={reload}
+            >
+              {t('refresh')}
+            </Button>
           </div>
 
           {state.status === 'loading' && state.providers.length === 0
@@ -638,6 +641,24 @@ function ToastBridge(props: {
       message.error(props.saveError ?? 'apply failed')
     }
   }, [props.saved, props.saveError, message, props.t])
+
+  return null
+}
+
+/** Fires a "refreshed" toast once per successful manual refresh tick. */
+function RefreshToastBridge(props: {
+  seq: number
+  t: (key: ModelCapabilityKey) => string
+}): ReactElement | null {
+  const { message } = App.useApp()
+  const last = useRef(0)
+
+  useEffect(() => {
+    if (props.seq > 0 && props.seq > last.current) {
+      last.current = props.seq
+      message.success(props.t('refreshed'))
+    }
+  }, [props.seq, message, props.t])
 
   return null
 }

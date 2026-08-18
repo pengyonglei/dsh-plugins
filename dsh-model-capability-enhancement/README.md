@@ -27,7 +27,7 @@
   - 基于 **Ant Design v6**（CSS-in-JS，样式随组件按需注入）；JS 侧用 antd 官方按需子路径导入（`antd/es/xxx`），构建时由 rolldown tree-shake 只打包实际用到的组件（bundle ≈ 315 KB gzip，未打包 calendar/date-picker 等未用组件）；
   - `ConfigProvider` 通过注入的 `colorScheme` 观察器跟随 dsh 亮/暗主题（`defaultAlgorithm` / `darkAlgorithm`）；
   - 应用更改后经 `App.useApp()` 的 `message` 弹出 toast（成功绿色 / 冲突 warning / 拒绝 error），校验失败也在 toast 中提示。
-  - UI 交互：下拉列表现选中项以组件库 `CheckOutlined` 对勾图标标记；每个提供方卡片**默认收起**，点击卡片标题展开/收起（收起时标题行显示模型数量）；「刷新」按钮位于分区顶部，全局刷新所有提供方的最新模型配置列表。
+  - UI 交互：下拉列表现选中项以组件库 `CheckOutlined` 对勾图标标记；每个提供方卡片**默认收起**，点击卡片标题展开/收起（收起时标题行显示模型数量）；「刷新」按钮位于分区顶部，全局刷新所有提供方的最新模型配置列表——刷新时按钮内置 loading 效果，刷新成功后 toast 提示「刷新成功」。
 
 ## 构建
 
