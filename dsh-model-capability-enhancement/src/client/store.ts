@@ -10,7 +10,7 @@
  * @module dsh-model-capability-enhancement/client/store
  */
 
-import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-runtime/client'
+import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 
 /** Route prefix of this plugin's Host JSON routes. */
 export const DEFAULT_ROUTE_PREFIX = '/dsh-model-capability-enhancement'

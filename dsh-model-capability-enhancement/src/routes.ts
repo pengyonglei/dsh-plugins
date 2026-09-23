@@ -1,12 +1,12 @@
 /**
  * dsh-model-capability-enhancement Host half.
  *
- * Exposes two same-origin JSON routes to the Settings → 模型能力 section:
+ * Exposes two same-origin JSON routes to the Settings �?模型能力 section:
  *
- * - `GET  {prefix}/view`  — the editable model-capability view for every
+ * - `GET  {prefix}/view`  �?the editable model-capability view for every
  *   hand-declared llm-pi-ai provider (per-model `input`, provider `reasoning`,
  *   per-model `reasoningEfforts`), read through the settings and llm seams.
- * - `POST {prefix}/apply` — persist one set of edits through the settings
+ * - `POST {prefix}/apply` �?persist one set of edits through the settings
  *   seam with optimistic-revision conflict handling. Fields the section did
  *   not touch travel as `KEEP`; a user reset travels as `REVERT` (unset).
  *
@@ -19,7 +19,7 @@
 import type { Context } from '@deepseek-ai/cordis'
 import type { WebRoute } from '@deepseek-ai/dsh-host-webserver'
 import type { LlmConfigurableProvider, LlmModelInfo, LlmResolvedModelInfo } from '@deepseek-ai/dsh-llm'
-import { SettingsConflictError, settingsNamespace } from '@deepseek-ai/dsh-settings'
+import { SettingsConflictError } from '@deepseek-ai/dsh-settings'
 
 /** The llm-pi-ai settings namespace this plugin edits. */
 export const SETTINGS_NS = 'llm-pi-ai'
@@ -89,7 +89,7 @@ export interface ModelDraft {
   reasoningEfforts?: Record<string, string | null> | false | typeof KEEP | typeof REVERT
 }
 
-/** The apply payload (client → host). */
+/** The apply payload (client �?host). */
 export interface ApplyPayload {
   provider: string
   defaultReasoning?: string | typeof KEEP | typeof REVERT
@@ -256,7 +256,7 @@ export async function readCapabilityView(ctx: Context): Promise<CapabilityViewRe
   if (settings === undefined || llm === undefined) {
     throw new Error('settings and llm services are required by dsh-model-capability-enhancement')
   }
-  const ns = settingsNamespace(SETTINGS_NS)
+  const ns = SETTINGS_NS
   const descriptor = settings.describe({ redactSecrets: true })
     .find(candidate => candidate.ns === ns)
   if (descriptor === undefined) {
@@ -335,7 +335,7 @@ export async function applyCapabilityEdits(
   }
   const drafts = [...byId.values()]
 
-  const ns = settingsNamespace(SETTINGS_NS)
+  const ns = SETTINGS_NS
   const descriptor = settings.describe({ redactSecrets: true })
     .find(candidate => candidate.ns === ns)
   if (descriptor === undefined) {

@@ -10,7 +10,7 @@
  * @module dsh-model-capability-enhancement/client
  */
 
-import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
+import type { Context as ClientContext } from '@deepseek-ai/cordis'
 // Type-only: ctx.locale merge.
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 // Type-only: the settings.section SlotMap merge (ui-settings declares it).

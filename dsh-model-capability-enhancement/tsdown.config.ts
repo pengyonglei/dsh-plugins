@@ -27,7 +27,7 @@ const PLATFORM_MODULES = [
 ]
 
 /** The documented module-table exemption (runtime's snapshot-store engine). */
-const RUNTIME_STORE_EXEMPTION = '@deepseek-ai/dsh-client-runtime/client'
+const RUNTIME_STORE_EXEMPTION = '@deepseek-ai/dsh-client-store'
 
 /** Externals resolved from the loader module table. */
 const CLIENT_EXTERNALS = [...PLATFORM_MODULES, RUNTIME_STORE_EXEMPTION]
